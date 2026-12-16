@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khabarov — Python Projects</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='11' fill='%230b152b' stroke='%2338bdf8' stroke-width='2.5'/%3E%3Cpath d='M13 11V29M13 20L24 11M17.5 16.5L25.5 29' stroke='%23eef4ff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28.5' cy='11.5' r='2.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #060b16;
+      --bg-card: rgba(13, 22, 41, 0.92);
+      --border: rgba(59, 130, 246, 0.32);
+      --text: #eef4ff;
+      --text-muted: #93a8c7;
+      --cyan: #38bdf8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #0f1f40 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-content { position: relative; z-index: 2; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    @keyframes shimmerFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-glow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #ffffff;
+      text-decoration: none;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      cursor: pointer;
+      background: linear-gradient(120deg, #1d4ed8, #0284c7, #38bdf8, #2563eb, #1e40af);
+      background-size: 300% 300%;
+      animation: shimmerFlow 5s ease infinite;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 0.92rem;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(30, 58, 138, 0.25);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      transition: 0.2s;
+    }
+
+    .btn-glass:hover {
+      background: rgba(37, 99, 235, 0.35);
+      border-color: var(--cyan);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 11, 22, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 68px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 0.2s ease;
+    }
+
+    .logo:hover { transform: scale(1.03); }
+    .logo-icon { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45)); flex-shrink: 0; }
+    .logo-text span { color: var(--cyan); }
+
+    .nav-right { display: flex; align-items: center; gap: 18px; }
+    .nav-links { display: flex; gap: 20px; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--cyan); }
+
+    .snow-toggle {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .hero { padding: 80px 0 64px; border-bottom: 1px solid var(--border); }
+
+    .badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.15; margin-bottom: 18px; }
+    .hero h1 .highlight {
+      background: linear-gradient(90deg, #60a5fa, #38bdf8, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p { max-width: 620px; color: var(--text-muted); font-size: 1.08rem; margin-bottom: 30px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    section { padding: 60px 0; }
+    .section-header { margin-bottom: 30px; }
+    .section-header h2 { font-size: 1.8rem; margin-bottom: 6px; }
+    .section-header p { color: var(--text-muted); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--cyan);
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.25);
+    }
+
+    .project-media {
+      width: 100%;
+      height: 195px;
+      background: linear-gradient(135deg, #0b1730 0%, #132a54 50%, #0a1936 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .project-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .project-body { padding: 24px; display: flex; flex-direction: column; flex: 1; }
+    .project-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    .project-category {
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .project-status { font-size: 0.8rem; color: #60a5fa; }
+    .project-card h3 { font-size: 1.35rem; margin-bottom: 10px; }
+    .project-card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 18px; }
+
+    .project-tech { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tag {
+      background: rgba(30, 58, 138, 0.25);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #bfdbfe;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+
+    .project-card .btn-glow { width: 100%; margin-top: auto; }
+
+    .project-card.future {
+      border-style: dashed;
+      background: rgba(10, 18, 34, 0.55);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 36px 24px;
+      min-height: 360px;
+    }
+
+    .project-card.future:hover { transform: none; border-color: var(--border); box-shadow: none; }
+    .project-card.future h3 { color: #93c5fd; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .skill-card h3 { font-size: 1.05rem; color: #60a5fa; margin-bottom: 8px; }
+    .skill-card p { color: var(--text-muted); font-size: 0.92rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero { padding: 56px 0 48px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="page-content">
+    <header>
+      <div class="container nav">
+        <a href="index.html" class="logo">
+          <svg class="logo-icon" width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://w3.org">
+            <defs>
+              <linearGradient id="kLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#0b152b" stroke="url(#kLogoGrad)" stroke-width="2" />
+            <path d="M13 11V29M13 20L24 11M17.5 16.5L25.5 29" stroke="#eef4ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="28.5" cy="11.5" r="2.2" fill="#38bdf8" />
+          </svg>
+          <span class="logo-text">Khabarov<span>.py</span></span>
+        </a>
+        <div class="nav-right">
+          <nav class="nav-links">
+            <a href="#projects">Проекты</a>
+            <a href="#about">О себе</a>
+          </nav>
+          <button id="snowToggle" class="snow-toggle" type="button">❄ Снег: ВКЛ</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container">
+          <div class="badge">❄ Python Beginner • Mini Projects</div>
+          <h1>Привет, я <span class="highlight">Khabarov</span>.<br />Делаю небольшие проекты на Python.</h1>
+          <p>
+            Я новичок в Python, но уже умею собирать рабочие мини-игры и полезные программы.
+            Откройте карточку проекта, чтобы посмотреть описание, фото и скачать файл.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn-glow">Смотреть проекты</a>
+            <a href="#about" class="btn-glass">Что я уже умею</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <div class="container">
+          <div class="section-header">
+            <h2>Мои проекты</h2>
+            <p>Нажмите на карточку проекта, чтобы перейти на его страницу и скачать.</p>
+          </div>
+
+          <div class="projects-grid">
+            <a href="jenga.html" class="project-card">
+              <!-- Укажи в src точное имя файла картинки (например jenga.png или jenga.jpg) -->
+              <div class="project-media">
+                <img src="jenga.png" alt="Обложка проекта Дженга" />
+              </div>
+
+              <div class="project-body">
+                <div class="project-top">
+                  <span class="project-category">Мини-игра</span>
+                  <span class="project-status">● Готов</span>
+                </div>
+                <h3>Дженга</h3>
+                <p>
+                  Игра, где система загадывает число, а человек должен его отгадать, но система подсказывает ему.
+                </p>
+                <div class="project-tech">
+                  <span class="tag">Python</span>
+                  <span class="tag">random</span>
+                  <span class="tag">while</span>
+                  <span class="tag">if / elif / else</span>
+                </div>
+                <span class="btn-glow">Открыть страницу проекта →</span>
+              </div>
+            </a>
+
+            <article class="project-card future">
+              <div style="font-size:2rem;margin-bottom:10px;">❄️</div>
+              <h3>Следующий проект в разработке</h3>
+              <p>Продолжаю изучать Python — скоро здесь появится новая игра или полезная программа.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="container">
+          <div class="section-header">
+            <h2>Мой путь в Python</h2>
+            <p>Учусь на практике: пишу код, тестирую идеи и превращаю их в законченные мини-проекты.</p>
+          </div>
+          <div class="skills-grid">
+            <div class="skill-card">
+              <h3>База Python</h3>
+              <p>Условия, циклы, работа со случайными числами, счётчики и обработка ввода пользователя.</p>
+            </div>
+            <div class="skill-card">
+              <h3>Игровая логика</h3>
+              <p>Создание интерактивных игр с подсказками от системы, подсчётом попыток и проверкой ответа.</p>
+            </div>
+            <div class="skill-card">
+              <h3>Развитие дальше</h3>
+              <p>Постепенно усложняю задачи, оформляю свои проекты и собираю портфолио на Github.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        © Khabarov • Сделано на Python-энтузиазме и запущено на Github
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    const snowToggle = document.getElementById("snowToggle");
+    let snowEnabled = true;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: Math.min(110, Math.floor(width / 12)) }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.8 + 1.2,
+      speedY: Math.random() * 1.1 + 0.4,
+      speedX: Math.random() * 0.6 - 0.3,
+      opacity: Math.random() * 0.55 + 0.25
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      if (snowEnabled) {
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(224, 242, 254, " + f.opacity + ")";
+          ctx.fill();
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > height + 5) { f.y = -5; f.x = Math.random() * width; }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    snowToggle.addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      snowToggle.textContent = snowEnabled ? "❄ Снег: ВКЛ" : "❄ Снег: ВЫКЛ";
+    });
+
+    drawSnow();
+  </script>
+</body>
+</html>
